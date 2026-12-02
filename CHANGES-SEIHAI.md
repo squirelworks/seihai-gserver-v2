@@ -2,9 +2,11 @@
 # Seihai changes to GServer-v2
 
 This is the Seihai fork of [GServer-v2](https://github.com/xtjoeytx/GServer-v2),
-branch `beta4` at `f98c1d5` (2026-11-24). It is released under the same licence,
-the GNU General Public License version 3 (see `LICENSE.md`). The original authors
-are credited in `README.md`.
+branch `beta4` last fully merged at `f98c1d5` (2026-11-24). Upstream `beta4` tip
+is ahead of that merge (for example `fd46f2b7`); intentional remains versus tip
+are Seihai server policy unless a later merge takes them. It is released under
+the same licence, the GNU General Public License version 3 (see `LICENSE.md`).
+The original authors are credited in `README.md`.
 
 Validation is recorded per change below. Historical lab entries include real Graal
 clients and the [Seihai](https://github.com/squirelworks/seihai) client; a regression test does not imply a client run.
@@ -14,6 +16,8 @@ Each file we changed carries a one-line notice at its top.
 
 | Change | Files | Validation |
 |---|---|---|
+| Fork-narrow versus upstream `beta4` tip: dropped an accidental tracked `logs/serverlog.txt` and ignore `/logs/`. Took three upstream forms that preserve Seihai behaviour: no-NPC-server scripts always get `\xa7` line terminators (fixes classic weapons without `//#CLIENTSIDE`), `saveWeapon` refreshes filesystem modtime so the watcher does not recompile the weapon just saved, and newmain clients get board data on first visit this session so animated tiles are not stuck on a disk cache. New Catch cases cover the weapon save path and `\xa7` without `//#CLIENTSIDE`. | `.gitignore`, `logs/serverlog.txt` (removed), `server/src/scripting/Script.cpp`, `server/src/object/Weapon.cpp`, `server/src/player/PlayerClient.cpp`, `Catch_tests/Scripting/Script_tests.cpp`, `CHANGES-SEIHAI.md` | New `Scripting` Catch cases; Linux and Windows CI on the fork-narrow PR. |
+| Seihai server policy kept over upstream `beta4` tip (not dropped in the narrow): `aptime5` bands stay 80–89 / 90–100 (upstream tip uses 80–98 / 99–100); `FileSystem::addExisting` still requires the path to exist (`!pathExists` early return — tip still returns early when the path exists); Linux Windows-1252 file names without ztd; login packet-log still masks after the first 10 bytes; guest accounts keep the identity CRC `pc:` number (tip adds `saveguestaccounts` / `allowguestaccountconversion` and optional device id — not taken yet); classic NPC-server still compiles serverside GS1 (#106); gen-5 round-down for every gen-5 client; weapon GS1-to-GS2 lazy compile and header CRC; class silence when classic class CRC matched; `triggeraction` keeps every argument after the action; gmap load failure is not entered; clientside level-change hold when NPC-server and `clientsidelinks` is off stays behind `constexpr false`. Upstream tip features not yet ported: `playerkilled`, `serverlisterconnect` rename, scripted profiles. | (policy remain; see inventory) | n/a (documented) |
 | `fuzz/` gs2lib pin matches the server (`2a05291243c3`). `IPacketHandler.h` includes `utilities/CommonTypes.h` so the standalone fuzz target sees `ENUM` and `SetAndRestore` (needed once the pinned gs2lib exposes the compression helpers that use them). | `fuzz/CMakeLists.txt`, `server/include/network/IPacketHandler.h`, `CHANGES-SEIHAI.md` | Local `cmake -S fuzz` build with Clang 18; the weekly `fuzz` workflow on this PR. |
 
 ## 2026-11-27

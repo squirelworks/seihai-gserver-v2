@@ -597,9 +597,10 @@ void Script::compileScript() noexcept
 	// If we have no NPC-Server, just mangle the script and return.
 	if (!server->hasNPCServer())
 	{
-		// Mangle the clientside line terminators.
-		const auto clientside = determineClientSideLocation(m_modified_source);
-		std::replace(clientside, m_modified_source.end(), '\n', '\xa7');
+		// Whole source is clientside here (no NPC-server). Scripts without a
+		// //#CLIENTSIDE marker (typical classic weapons) must still get \xa7
+		// line terminators; marker-only replace left those newlines intact.
+		std::ranges::replace(m_modified_source, '\n', '\xa7');
 		m_clientside_script = m_clientside_source;
 		return;
 	}

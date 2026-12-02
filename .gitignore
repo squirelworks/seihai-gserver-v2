@@ -30,3 +30,6 @@ __pycache__/
 
 # Seihai: the secure login key (SEI00001) is secret; never commit it.
 **/config/seihai-login.key
+
+# Runtime logs under the repo root (not world logs).
+/logs/

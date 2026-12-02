@@ -5,6 +5,9 @@
 #include <any>
 #include <atomic>
 #include <cstdint>
+#include <filesystem>
+#include <format>
+#include <fstream>
 #include <memory>
 #include <source_location>
 #include <string>
@@ -16,6 +19,7 @@
 #include <BabyDI.h>
 #include <Server.h>
 #include <npcserver/NPCServer.h>
+#include <object/Weapon.h>
 #include <scripting/IScriptEngine.h>
 #include <scripting/Script.h>
 #include <scripting/ScriptSystem.h>
@@ -234,6 +238,55 @@ TEST_CASE("Script copies and moves keep views into their own source", "[Scriptin
 		CHECK(moved.getClientSideScript() == src.getClientSideScript());
 		CHECK(inside(moved, moved.getClientSideScript()));
 	}
+
+	BabyDI_RELEASE(Server);
+}
+
+TEST_CASE_METHOD(ServerFixture, "Saving a weapon does not reload it through the file watcher", "[Scripting][Weapon][FileSystem]")
+{
+	server->Generation = ServerGeneration::MODERN;
+	const auto directory = std::filesystem::temp_directory_path() / std::format("gserver-weapon-save-{}", precise_clock::now().time_since_epoch().count());
+	std::filesystem::create_directories(directory);
+	const auto fileName = directory / "weaponSaveWatchTest.txt";
+	{
+		std::ofstream file(fileName);
+		file << "GRAWP001\nREALNAME SaveWatchTest\nIMAGE test.png\nSCRIPT\n//#CLIENTSIDE\nfunction onCreated() { echo(\"initial\"); }\nSCRIPTEND\n";
+	}
+
+	auto& fileSystem = server->getFileSystemServer();
+	fileSystem.addFoldersConfigEntry(fs::FileCategory::WEAPON, directory / "*.txt");
+	fileSystem.bind(directory);
+	auto weapon = Weapon::loadWeapon(fileName);
+	REQUIRE(weapon != nullptr);
+	server->getWeaponList()[weapon->name] = weapon;
+
+	const std::string invalidSource = "//#CLIENTSIDE\nfunction onCreated() { echo(\"invalid\")s; }";
+	REQUIRE(weapon->updateWeapon("test.png", invalidSource).saveWeapon());
+	fileSystem.update();
+	CHECK(server->getWeapon(weapon->name) == weapon);
+
+	const auto savedTime = std::filesystem::last_write_time(fileName);
+	{
+		std::ofstream file(fileName);
+		file << "GRAWP001\nREALNAME SaveWatchTest\nIMAGE test.png\nSCRIPT\n//#CLIENTSIDE\nfunction onCreated() { echo(\"external\")s; }\nSCRIPTEND\n";
+	}
+	std::filesystem::last_write_time(fileName, savedTime + std::chrono::seconds(1));
+	fileSystem.update();
+	CHECK(server->getWeapon(weapon->name) != weapon);
+	CHECK(server->getWeapon(weapon->name)->getScript().getOriginalSource().find("external") != std::string::npos);
+
+	fileSystem.reset();
+	std::filesystem::remove_all(directory);
+}
+
+TEST_CASE("No-NPC-server scripts without //#CLIENTSIDE still get xa7 line terminators", "[Scripting][Weapon]")
+{
+	BabyDI_RELEASE(Server);
+	BabyDI_PROVIDE(Server, new Server("test")); // no NPC-server
+
+	const Script weapon{"bow", ScriptType::WEAPON, "if (created)\n{\n  setimg bow.png;\n}"s};
+	CHECK(weapon.getClientSideScript().find('\n') == std::string_view::npos);
+	CHECK(weapon.getClientSideScript().find('\xa7') != std::string_view::npos);
 
 	BabyDI_RELEASE(Server);
 }
