@@ -20,7 +20,7 @@ include(FetchContent)
 # Same library the server pins; tip after seihai-gs2lib #31 (fuzz + bounds).
 FetchContent_Declare(gs2lib
 	GIT_REPOSITORY https://github.com/squirelworks/seihai-gs2lib.git
-	GIT_TAG        2f4635535a3ad9099fb5c74151435d1e79e652c6
+	GIT_TAG        2a05291243c38502ddd62a1ff7ca16a290a296ec
 )
 set(GS2LIB_TESTS OFF CACHE BOOL "" FORCE)
 set(GS2LIB_FUZZ OFF CACHE BOOL "" FORCE)
