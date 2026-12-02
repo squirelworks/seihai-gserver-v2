@@ -1,4 +1,4 @@
-<!-- Modified by the Seihai project, 2026-11-25, 2026-11-26, 2026-11-27: see change entries below. -->
+<!-- Modified by the Seihai project, 2026-11-25, 2026-11-26, 2026-11-27, 2026-12-03: see change entries below. -->
 # Seihai changes to GServer-v2
 
 This is the Seihai fork of [GServer-v2](https://github.com/xtjoeytx/GServer-v2),
@@ -9,6 +9,12 @@ are credited in `README.md`.
 Validation is recorded per change below. Historical lab entries include real Graal
 clients and the [Seihai](https://github.com/squirelworks/seihai) client; a regression test does not imply a client run.
 Each file we changed carries a one-line notice at its top.
+
+## 2026-12-03
+
+| Change | Files | Validation |
+|---|---|---|
+| `fuzz/` gs2lib pin matches the server (`2a05291243c3`). `IPacketHandler.h` includes `utilities/CommonTypes.h` so the standalone fuzz target sees `ENUM` and `SetAndRestore` (needed once the pinned gs2lib exposes the compression helpers that use them). | `fuzz/CMakeLists.txt`, `server/include/network/IPacketHandler.h`, `CHANGES-SEIHAI.md` | Local `cmake -S fuzz` build with Clang 18; the weekly `fuzz` workflow on this PR. |
 
 ## 2026-11-27
 

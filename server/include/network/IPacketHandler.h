@@ -1,4 +1,4 @@
-// Modified by the Seihai project, 2026-10-31, 2026-11-07, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-25: see CHANGES-SEIHAI.md.
+// Modified by the Seihai project, 2026-10-31, 2026-11-07, 2026-11-18, 2026-11-19, 2026-11-20, 2026-11-25, 2026-12-03: see CHANGES-SEIHAI.md.
 #ifndef IPACKETHANDLER_H
 #define IPACKETHANDLER_H
 
@@ -10,6 +10,7 @@
 #include <CEncryption.h>
 #include <CString.h>
 #include <IEnums.h>
+#include <utilities/CommonTypes.h>
 
 #ifdef PACKETLOGGING
 #include <algorithm>
