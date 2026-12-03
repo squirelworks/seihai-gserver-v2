@@ -1,4 +1,5 @@
 #!/bin/sh
+# Modified by the Seihai project, 2026-12-04: preserve command argument boundaries.
 set -e
 
 if [[ "${USE_ENV}" == "true" ]]; then
@@ -10,9 +11,9 @@ if [[ "${USE_ENV}" == "true" ]]; then
 	fi
 fi
 
-if [ -z "$@" ]; then
+if [ "$#" -eq 0 ]; then
 	exec /gserver/gs2emu
 	echo "done"
 else
-	exec $@
+	exec "$@"
 fi
