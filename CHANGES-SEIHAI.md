@@ -1,5 +1,14 @@
 <!-- Modified by the Seihai project, 2026-12-04: see entry below. -->
 
+## Container configuration directory paths (unreleased)
+
+- Keep the configured server-directory path intact when checking whether it is
+  empty and selecting the initial-copy destination. Mock-based path-flow tests
+  cover spaced and ordinary names, disabled initialization and a nonempty result;
+  they do not exercise mounted volumes or start the Alpine image.
+
+<!-- Modified by the Seihai project, 2026-12-04: see entry below. -->
+
 ## Container command argument forwarding (unreleased)
 
 - Preserve spaces, empty arguments and literal wildcards when the container

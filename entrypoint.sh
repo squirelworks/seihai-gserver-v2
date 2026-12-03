@@ -1,13 +1,13 @@
 #!/bin/sh
-# Modified by the Seihai project, 2026-12-04: preserve command argument boundaries.
+# Modified by the Seihai project, 2026-12-04: preserve command and configuration path boundaries.
 set -e
 
 if [[ "${USE_ENV}" == "true" ]]; then
 	TMPDIR="/gserver/servers/${SERVER}"
 
-	if [ `find ${TMPDIR} -prune -empty 2>/dev/null` ]; then
+	if [ -n "$(find "${TMPDIR}" -prune -empty 2>/dev/null)" ]; then
 		echo "Directory empty, copying over default files"
-		cp -fr /gserver/servers/default/* ${TMPDIR}/
+		cp -fr /gserver/servers/default/* "${TMPDIR}/"
 	fi
 fi
 
