@@ -1,3 +1,13 @@
+<!-- Release acceptance candidate: validation pending hosted CI. -->
+
+## Release package acceptance (unreleased)
+
+- Check completed ZIP/TAR required members and a new commit/platform build receipt,
+  source-tar Git commit and declared gs2lib pin, and release checksum coverage.
+  The optional macOS append checks retained checksum records and newly available
+  archive bytes only. No server startup, release triggers or publishing policy is
+  changed. Authored offline checker controls are separate from actual build proof.
+
 <!-- Modified by the Seihai project, 2026-11-25, 2026-11-26, 2026-11-27, 2026-12-03: see change entries below. -->
 # Seihai changes to GServer-v2
 

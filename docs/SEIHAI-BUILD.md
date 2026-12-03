@@ -103,3 +103,21 @@ Each one has a row in `CHANGES-SEIHAI.md`.
 - [ ] Move `actions/checkout` and `actions/setup-java` to their Node 24
       majors when they are released as stable (the runner warns about Node 20).
 - [ ] Offer the compiler fixes upstream to xtjoeytx/GServer-v2 (ask the owner first).
+
+## Offline release artifact acceptance
+
+The build checks each completed ZIP/TAR without extracting or starting it. It
+requires the server executable, licence/readme/change files, add-on readme and
+`BUILD-RECEIPT.json`. The receipt records the actual server checkout commit,
+platform package name and declared/resolved gs2lib checkout commits. The build
+requires that dependency checkout to match its immutable declared pin. This is
+checkout identity, not dirty-tree detection, reproducible-build proof or complete
+dependency source closure. The generated dependency source locator stays in the
+build tree and is not part of the receipt or archive.
+
+Before release upload, the source tar Git PAX commit and archived gs2lib pin are
+checked, and every locally available release file must match `SHA256SUMS` with
+exact coverage. The later macOS append preserves all non-replaced checksum rows
+and verifies the new local macOS archives. It does not re-download or re-hash
+unavailable Linux/Windows assets. Synthetic standard-library checker controls run
+in the existing build jobs; no extra server or network test is added.
