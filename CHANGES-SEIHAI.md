@@ -1,3 +1,12 @@
+<!-- Modified by the Seihai project, 2026-12-04: see entry below. -->
+
+## Container command argument forwarding (unreleased)
+
+- Preserve spaces, empty arguments and literal wildcards when the container
+  entrypoint executes a supplied command. Detect the default command by argument
+  count. Authored command-forwarding tests run with BusyBox ash in Linux CI;
+  this is separate from building or starting the Alpine image.
+
 <!-- Modified by the Seihai project, 2026-12-03: see change entry below. -->
 
 ## Draft pull-request build cadence (unreleased)
