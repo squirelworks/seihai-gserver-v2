@@ -366,6 +366,8 @@ FetchContent_Declare(gs2lib
 	GIT_TAG        2a05291243c38502ddd62a1ff7ca16a290a296ec
 )
 FetchContent_MakeAvailable(gs2lib)
+# Build-only locator for release identity checks; never shipped in an archive.
+file(WRITE "${CMAKE_BINARY_DIR}/gs2lib-source-dir.txt" "${gs2lib_SOURCE_DIR}\n")
 # Seihai, 2026-11-27: gs2lib sets the static C++ runtime (/MT) for itself; build it
 # with ours, which follows the vcpkg triplet (CMakeLists.txt), so a /MD server and
 # the /MD Graal 3D module link one runtime.

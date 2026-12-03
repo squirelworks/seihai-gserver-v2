@@ -107,6 +107,8 @@ jobs:
           timeout 60 bin/ServerWarp
           rm -f bin/RC bin/Gpak bin/NPCServerGS1 bin/ScriptCache bin/SecureLogin bin/ClientPing bin/Scripting bin/LegacyProps bin/GS1ToGS2 bin/GS1 bin/FileSend bin/ServerOptions bin/ShortPackets bin/LevelLoad bin/ServerWarp
           python3 -m unittest tools/lab/test_labcheck.py tools/lab/test_netdump2session.py
+      - name: Offline package checker controls
+        run: python3 tools/test_check_release_package.py
       - name: Package
         shell: bash
         run: |
@@ -125,8 +127,11 @@ jobs:
             'of seihai-gserver-v2, then set graal3d = true in servers/<name>/config/serveroptions.txt.' \
             'This server has no 3D code of its own. See docs/GSERVER-V2-3D-STARTUP.md in the source.' \
             > dist/${{ matrix.name }}/addons/README.txt
+          exe=gs2emu; [ "$RUNNER_OS" = Windows ] && exe=gs2emu.exe
+          python3 tools/check_release_package.py stamp --stage dist/${{ matrix.name }} --platform ${{ matrix.name }} --binary "$exe" --source-path-file build/gs2lib-source-dir.txt
           cd dist
-          if [ "$RUNNER_OS" = Windows ]; then 7z a ${{ matrix.name }}.zip ${{ matrix.name }}; else tar czf ${{ matrix.name }}.tar.gz ${{ matrix.name }}; fi
+          if [ "$RUNNER_OS" = Windows ]; then archive=${{ matrix.name }}.zip; 7z a "$archive" ${{ matrix.name }}; else archive=${{ matrix.name }}.tar.gz; tar czf "$archive" ${{ matrix.name }}; fi
+          python3 ../tools/check_release_package.py archive --root .. --source-path-file ../build/gs2lib-source-dir.txt --archive "$archive" --top ${{ matrix.name }} --binary "$exe"
       # Start the packaged default, classic and modern lab servers (after the archive is made, so the run's logs
       # and accounts stay out of it) and check each listens on 127.0.0.1.
       # A cross-built binary cannot run here; check it is built for the right CPU.
@@ -247,6 +252,8 @@ jobs:
           timeout 60 bin/ServerWarp
           rm -f bin/RC bin/Gpak bin/NPCServerGS1 bin/ScriptCache bin/SecureLogin bin/ClientPing bin/Scripting bin/LegacyProps bin/GS1ToGS2 bin/GS1 bin/FileSend bin/ServerOptions bin/ShortPackets bin/LevelLoad bin/ServerWarp
           python3 -m unittest tools/lab/test_labcheck.py tools/lab/test_netdump2session.py
+      - name: Offline package checker controls
+        run: python3 tools/test_check_release_package.py
       - name: Package
         shell: bash
         run: |
@@ -265,8 +272,11 @@ jobs:
             'of seihai-gserver-v2, then set graal3d = true in servers/<name>/config/serveroptions.txt.' \
             'This server has no 3D code of its own. See docs/GSERVER-V2-3D-STARTUP.md in the source.' \
             > dist/${{ matrix.name }}/addons/README.txt
+          exe=gs2emu; [ "$RUNNER_OS" = Windows ] && exe=gs2emu.exe
+          python3 tools/check_release_package.py stamp --stage dist/${{ matrix.name }} --platform ${{ matrix.name }} --binary "$exe" --source-path-file build/gs2lib-source-dir.txt
           cd dist
-          if [ "$RUNNER_OS" = Windows ]; then 7z a ${{ matrix.name }}.zip ${{ matrix.name }}; else tar czf ${{ matrix.name }}.tar.gz ${{ matrix.name }}; fi
+          if [ "$RUNNER_OS" = Windows ]; then archive=${{ matrix.name }}.zip; 7z a "$archive" ${{ matrix.name }}; else archive=${{ matrix.name }}.tar.gz; tar czf "$archive" ${{ matrix.name }}; fi
+          python3 ../tools/check_release_package.py archive --root .. --source-path-file ../build/gs2lib-source-dir.txt --archive "$archive" --top ${{ matrix.name }} --binary "$exe"
       # Start the packaged default, classic and modern lab servers (after the archive is made, so the run's logs
       # and accounts stay out of it) and check each listens on 127.0.0.1.
       # A cross-built binary cannot run here; check it is built for the right CPU.
@@ -337,7 +347,9 @@ jobs:
           NOTES="docs/releases/$TAG.md"
           [ -f "$NOTES" ] || { echo "::error::No release notes: write $NOTES in a PR first"; exit 1; }
           git archive --format=tar.gz --prefix=seihai-gserver-v2-$TAG/ -o dist/seihai-gserver-v2-$TAG-source.tar.gz HEAD
+          python3 tools/check_release_package.py source --archive dist/seihai-gserver-v2-$TAG-source.tar.gz --top seihai-gserver-v2-$TAG
           (cd dist && rm -f SHA256SUMS && sha256sum -- * > SHA256SUMS && cat SHA256SUMS)
+          python3 tools/check_release_package.py checksums dist
           if gh release view "$TAG" >/dev/null 2>&1; then
             if [ "$(gh release view "$TAG" --json isDraft -q .isDraft)" = true ]; then
               gh release upload "$TAG" dist/* --clobber
@@ -378,6 +390,7 @@ jobs:
             awk 'NR==FNR{n[$2]=1;next} !($2 in n)' sums/mac sums/SHA256SUMS > sums/new
             cat sums/mac >> sums/new
             sort -k2 sums/new > dist/SHA256SUMS
+            python3 tools/check_release_package.py continuity --previous sums/SHA256SUMS dist
             cat dist/SHA256SUMS
             gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist/*
           else
