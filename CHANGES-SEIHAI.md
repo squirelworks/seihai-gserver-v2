@@ -1,3 +1,12 @@
+<!-- Modified by the Seihai project, 2026-12-03: see change entry below. -->
+
+## Draft pull-request build cadence (unreleased)
+
+- Defer this release workflow's Linux/Windows build and package matrix for draft
+  pull requests; becoming ready runs the full existing validation. Ready PR
+  updates, default-branch pushes, tag/manual releases and job identities stay
+  unchanged. A skipped draft job is not full validation or cancellation proof.
+
 <!-- Release acceptance candidate: validation pending hosted CI. -->
 
 ## Release package acceptance (unreleased)
