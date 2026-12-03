@@ -1,7 +1,7 @@
 # Seihai: build gs2emu for Linux, Windows and macOS. A tag push (v*), or a manual
 # run with a version, also makes a DRAFT GitHub release with the four archives and
 # the full source, as the GPL asks. The tag is made when the owner presses Publish.
-# Modified by the Seihai project, 2026-11-04, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-15, 2026-11-16, 2026-11-19, 2026-11-20, 2026-11-27: see CHANGES-SEIHAI.md.
+# Modified by the Seihai project, 2026-11-04, 2026-11-11, 2026-11-12, 2026-11-13, 2026-11-15, 2026-11-16, 2026-11-19, 2026-11-20, 2026-11-27, 2026-12-03: see CHANGES-SEIHAI.md.
 name: Seihai build and release
 
 on:
@@ -10,6 +10,7 @@ on:
     tags: ['v*']
   pull_request:
     branches: [seihai]
+    types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
   workflow_dispatch:
     inputs:
       version:
@@ -34,6 +35,8 @@ jobs:
   # Linux and Windows. The draft waits only for these, so a slow or queued macOS
   # runner never holds the release up.
   build:
+    # A ready transition runs the full existing matrix; draft green is not test evidence.
+    if: ${{ github.event_name != 'pull_request' || !github.event.pull_request.draft }}
     strategy:
       fail-fast: false
       matrix:
